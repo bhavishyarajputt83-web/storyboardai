@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryboardAI — AI Video Storyboard Planner (Hindi + English)</title>
+<meta name="description" content="Free open-source storyboard planner for AI video creators. Scenes, character locks, auto-built image/video prompts, runtime calculator, Markdown + JSON export.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="" width="36" height="36">
+    <div>
+      <h1>StoryboardAI</h1>
+      <p>AI video storyboard planner · Hindi + English · free &amp; open source</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="btn-example" type="button">Example load karo</button>
+    <button id="btn-import" type="button">JSON import</button>
+    <input id="file-import" type="file" accept="application/json,.json" hidden>
+    <button id="btn-export-md" type="button">Markdown export</button>
+    <button id="btn-export-json" type="button">JSON export</button>
+    <button id="btn-print" type="button">Print / PDF</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="project-heading">
+    <h2 id="project-heading">Project <span class="hi">/ प्रोजेक्ट</span></h2>
+    <div class="grid-2">
+      <label>Project name / नाम
+        <input id="project-name" type="text" placeholder="e.g. Gaon Ka Mela — Part 1">
+      </label>
+      <label>Aspect ratio
+        <select id="project-aspect">
+          <option>9:16</option><option>16:9</option><option>1:1</option>
+          <option>4:5</option><option>21:9</option>
+        </select>
+      </label>
+    </div>
+    <label>Description / विवरण
+      <textarea id="project-desc" rows="2" placeholder="Story kis baare mein hai?"></textarea>
+    </label>
+    <p class="stats" id="stats" role="status"></p>
+    <p class="hint no-print">Sab kuch browser mein auto-save hota hai (localStorage). Koi server, koi tracking nahi.</p>
+  </section>
+
+  <section class="card" aria-labelledby="chars-heading">
+    <div class="section-head">
+      <h2 id="chars-heading">Character locks <span class="hi">/ कैरेक्टर लॉक</span></h2>
+      <button id="btn-add-char" class="no-print" type="button">+ Character jodo</button>
+    </div>
+    <p class="hint">Har character ka look ek baar likho — wo har scene ke image/video prompt mein apne aap jud jayega, taaki chehra aur outfit har clip mein ek jaisa rahe.</p>
+    <div id="characters"></div>
+  </section>
+
+  <section class="card" aria-labelledby="scenes-heading">
+    <div class="section-head">
+      <h2 id="scenes-heading">Scenes <span class="hi">/ सीन</span></h2>
+      <button id="btn-add-scene" class="no-print" type="button">+ Scene jodo</button>
+    </div>
+    <div id="scenes"></div>
+  </section>
+</main>
+
+<footer class="no-print">
+  <p>StoryboardAI — MIT licensed open source. Example project fictional hai, sirf demo ke liye.</p>
+</footer>
+
+<template id="char-template">
+  <article class="char-card">
+    <div class="grid-2">
+      <label>Name / नाम <input data-field="name" type="text"></label>
+      <label>Voice notes / आवाज़ <input data-field="voiceNotes" type="text"></label>
+    </div>
+    <label>Appearance lock / शक्ल <input data-field="appearance" type="text"></label>
+    <label>Outfit lock / कपड़े <input data-field="outfit" type="text"></label>
+    <button class="danger no-print" data-action="delete-char" type="button">Character hatao</button>
+  </article>
+</template>
+
+<template id="scene-template">
+  <article class="scene-card">
+    <div class="scene-head">
+      <h3 class="scene-title"></h3>
+      <div class="scene-tools no-print">
+        <button data-action="up" type="button" title="Upar le jao">↑</button>
+        <button data-action="down" type="button" title="Neeche le jao">↓</button>
+        <button class="danger" data-action="delete-scene" type="button">Hatao</button>
+      </div>
+    </div>
+    <div class="grid-3">
+      <label>Title <input data-field="title" type="text"></label>
+      <label>Duration (sec) <input data-field="durationSec" type="number" min="1" max="600" step="1"></label>
+      <label>Status <select data-field="status"></select></label>
+      <label>Shot type <select data-field="shotType"></select></label>
+      <label>Camera movement <select data-field="cameraMovement"></select></label>
+      <label>Location / जगह <input data-field="location" type="text"></label>
+    </div>
+    <fieldset class="scene-chars">
+      <legend>Characters in this scene / इस सीन में कौन है</legend>
+      <div class="char-checks"></div>
+    </fieldset>
+    <div class="grid-2">
+      <label>Dialogue (Hindi) <textarea data-field="dialogueHi" rows="2"></textarea></label>
+      <label>Dialogue (English) <textarea data-field="dialogueEn" rows="2"></textarea></label>
+    </div>
+    <label>Image prompt <textarea data-field="imagePrompt" rows="2"></textarea></label>
+    <label>Video prompt <textarea data-field="videoPrompt" rows="2"></textarea></label>
+    <label>Negative prompt (extra) <input data-field="negativePrompt" type="text"></label>
+    <div class="prompt-preview">
+      <p><strong>Final image prompt</strong> <button class="no-print" data-action="copy-image" type="button">Copy</button></p>
+      <pre class="preview-image"></pre>
+      <p><strong>Final video prompt</strong> <button class="no-print" data-action="copy-video" type="button">Copy</button></p>
+      <pre class="preview-video"></pre>
+      <p><strong>Negative prompt</strong> <button class="no-print" data-action="copy-negative" type="button">Copy</button></p>
+      <pre class="preview-negative"></pre>
+    </div>
+  </article>
+</template>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
